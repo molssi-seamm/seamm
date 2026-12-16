@@ -39,6 +39,7 @@ import seamm
 from . import templates
 from .catalog import Catalog, choices_are_strict, enumeration_of, normalize, suggestions
 from .layout import layout
+from .results_check import check_results
 
 logger = logging.getLogger(__name__)
 
@@ -364,6 +365,69 @@ def _same(a, b):
     return a == b or str(a) == str(b)
 
 
+def _results_metadata(node):
+    """The step's metadata for its results, or None if it has none."""
+    try:
+        metadata = node.metadata
+    except Exception:
+        return None
+    if not isinstance(metadata, dict):
+        return None
+    results = metadata.get("results")
+    return results if isinstance(results, dict) else None
+
+
+def _check_results(node, value):
+    """Check the 'results' parameter, returning it with 'yes' etc. corrected.
+
+    Raises
+    ------
+    FlowchartBuildError
+        If it holds anything the step cannot use.
+    """
+    metadata = _results_metadata(node)
+    if metadata is None or not isinstance(value, dict):
+        return value
+    fixed, notes, names, errors = check_results(value, metadata)
+    if errors or names:
+        raise FlowchartBuildError(
+            f"In the results of '{node.title}': " + "; ".join(errors + names)
+        )
+    for note in notes:
+        logger.info(f"In the results of '{node.title}': {note}")
+    return fixed
+
+
+def results_problems(node, where=""):
+    """The problems with a step's 'results' parameter, each with its fix.
+
+    They are warnings, not errors: the job has always run with them, skipping
+    what it could not use, and older flowcharts have results and property names
+    that a step has since renamed. A flowchart being built is held to the step's
+    current results (see :func:`_check_results`).
+    """
+    from .problems import WARNING, Edit, Fix, Problem
+
+    P = node.parameters
+    if P is None or "results" not in P:
+        return []
+    metadata = _results_metadata(node)
+    value = P["results"].value
+    if metadata is None or not isinstance(value, dict):
+        return []
+    fixed, notes, names, errors = check_results(value, metadata)
+    if not notes and not names and not errors:
+        return []
+    fix = Fix(
+        f"Correct the results of '{where}{node.title}'",
+        [Edit(node, "results", fixed)],
+    )
+    text = f"In the results of '{where}{node.title}': " + "; ".join(
+        errors + names + notes
+    )
+    return [Problem(text, severity=WARNING, fixes=[fix])]
+
+
 def _set_and_check(node, P, values):
     """Set values, then check them against the step's rules (see Parameters)."""
     by_normal = {normalize(key): key for key in P}
@@ -378,6 +442,8 @@ def _set_and_check(node, P, values):
             raise FlowchartBuildError(text)
         parameter = P[key]
         value, units = check_value(parameter, value, name=key)
+        if key == "results":
+            value = _check_results(node, value)
         parameter.value = value
         if units is not None:
             parameter.units = units
@@ -755,6 +821,7 @@ def validate(flowchart, warnings=False):
                     "out when it was read. Put what they did before the step, or use "
                     "a current standard flowchart."
                 )
+            problems.extend(results_problems(node, where))
             hook = getattr(node, "check_flowchart", None)
             if callable(hook):
                 try:

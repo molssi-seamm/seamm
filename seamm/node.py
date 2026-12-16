@@ -1366,6 +1366,47 @@ class Node(collections.abc.Hashable):
         """Temporary!"""
         job.job(text)
 
+    def checked_results(self, printer=None, report=False):
+        """The 'results' parameter, checked against the step's metadata.
+
+        A flowchart built by hand or by a script can hold values the editor never
+        writes, e.g. ``property: yes`` for the property's name. These are corrected
+        (see :func:`seamm.results_check.check_results`) rather than skipped, which
+        lost the results silently.
+
+        Parameters
+        ----------
+        printer : logging.Logger, optional
+            Where to report what was corrected, if ``report`` is True.
+        report : bool, optional
+            Report what was corrected in the job's output, default False.
+
+        Returns
+        -------
+        dict
+            The corrected value of the 'results' parameter.
+        """
+        from .results_check import check_results
+
+        if self.parameters is None or "results" not in self.parameters:
+            return {}
+        results = self.parameters["results"].value or {}
+        try:
+            metadata = self.metadata["results"]
+        except Exception:
+            return results
+        # Property names from older versions of a step still work, so are kept
+        fixed, notes, names, errors = check_results(results, metadata, keep_names=True)
+        if report:
+            for text in errors + notes:
+                text = f"        Warning: in the results to keep: {text}"
+                if printer is not None:
+                    printer.normal(text)
+                else:
+                    print(text)
+                self.logger.warning(text.strip())
+        return fixed
+
     def store_results(
         self,
         configuration=None,
@@ -1387,7 +1428,7 @@ class Node(collections.abc.Hashable):
         if "results" not in self.parameters:
             return
 
-        results = self.parameters["results"].value
+        results = Node.checked_results(self, printer=printer, report=True)
 
         json_data = {}
         metadata = self.metadata["results"]
@@ -1415,10 +1456,18 @@ class Node(collections.abc.Hashable):
                     if properties.exists(_property):
                         units = properties.units(_property)
                     else:
-                        # Get the general property's info to create the model property.
-                        _type, units, description = properties.metadata(
-                            value["property"]
-                        )
+                        # Get the general property's info to create the model
+                        # property, or failing that, the result's own description.
+                        try:
+                            _type, units, description = properties.metadata(
+                                value["property"]
+                            )
+                        except KeyError:
+                            _type = result_metadata.get("type", "float")
+                            if _type not in ("float", "int", "str", "json", "bool"):
+                                _type = "json"
+                            units = result_metadata.get("units") or ""
+                            description = result_metadata.get("description", "")
                         properties.add(
                             _property,
                             _type=_type,
@@ -1694,15 +1743,18 @@ class Node(collections.abc.Hashable):
         if configuration is None:
             return
         selected = {}
-        if "results" in self.parameters:
-            selected = self.parameters["results"].value or {}
+        if self.parameters is not None and "results" in self.parameters:
+            selected = Node.checked_results(self)
         metadata = self.metadata["results"]
         properties = configuration.properties
         for key in keys:
-            if key in selected or key not in metadata or data.get(key) is None:
+            if key not in metadata or data.get(key) is None:
                 continue
             result_metadata = metadata[key]
             if not result_metadata.get("property"):
+                continue
+            # Left to store_results() only if it stores the property
+            if selected.get(key, {}).get("property"):
                 continue
             _property = result_metadata["property"].format(model=self.model)
             try:

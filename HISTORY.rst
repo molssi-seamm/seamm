@@ -1,6 +1,22 @@
 =======
 History
 =======
+2026.12.16 -- Bugfix: results to keep that a step could not use were skipped silently
+    * A 'results' value the editor never writes, e.g. ``property: yes`` instead of the
+      property's name, stored nothing when the job ran, with no message in the job's
+      output; and because the result was selected, a property the step always stores,
+      such as the energy, was skipped too. Now ``property: yes`` (or True) means the
+      step's own name for the property, ``no`` means not stored, and anything else
+      the step cannot use is reported in the job's output.
+    * A result is always stored as a property when the step says so, unless it is
+      already stored under the user's choice, so the energy is not lost.
+    * The flowchart builder (and so the MCP tools) checks 'results' against the step:
+      results, fields and property names it does not have are errors, and
+      ``property: yes`` is accepted as the step's name for it.
+    * Checking a flowchart (validate) warns about 'results' a step cannot use, with
+      a fix. Older flowcharts can have results and property names a step has since
+      renamed: these are warnings, so such flowcharts still run as before.
+
 2026.11.23 -- Variables inside multi-line text such as ORCA's extra blocks
     * A parameter of any kind can now opt in to ``${...}`` expansion with
       ``"expand": True`` in its definition, e.g. multi-line text edited with a special
