@@ -7,7 +7,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
-    <title>seamm package &#8212; SEAMM 2026.11.23 documentation</title>
+    <title>seamm package &#8212; SEAMM 2026.12.16 documentation</title>
   
   
   
@@ -26,8 +26,8 @@
   </noscript>
   
   <!-- Loaded before other Sphinx assets -->
-  <link href="../_static/styles/theme.css?digest=75c7c72ae941e8b558d8" rel="stylesheet" />
-<link href="../_static/styles/pydata-sphinx-theme.css?digest=75c7c72ae941e8b558d8" rel="stylesheet" />
+  <link href="../_static/styles/theme.css?digest=635c5482e65e7b04ff08" rel="stylesheet" />
+<link href="../_static/styles/pydata-sphinx-theme.css?digest=635c5482e65e7b04ff08" rel="stylesheet" />
 
     <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=b86133f3" />
     <link rel="stylesheet" type="text/css" href="../_static/copybutton.css?v=76b2166b" />
@@ -35,10 +35,10 @@
     <link rel="stylesheet" type="text/css" href="../_static/css/custom.css?v=c224919a" />
   
   <!-- So that users can add custom icons -->
-  <script defer src="../_static/scripts/fontawesome.js?digest=75c7c72ae941e8b558d8"></script>
+  <script defer src="../_static/scripts/fontawesome.js?digest=635c5482e65e7b04ff08"></script>
   <!-- Pre-loaded scripts that we'll load fully later -->
-  <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
-<link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
+  <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
+<link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
 <!-- Google Tag Manager -->
 <script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
@@ -48,7 +48,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
 })(window,document,'script','dataLayer','GTM-PQXXTJ2');</script>
 <!-- End Google Tag Manager -->
 
-    <script src="../_static/documentation_options.js?v=bd31c218"></script>
+    <script src="../_static/documentation_options.js?v=7f226844"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -64,7 +64,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="2026.11.23" />
+  <meta name="docsearch:version" content="2026.12.16" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -804,6 +804,16 @@ parameter’s current units).</p>
 <span class="sig-prename descclassname"><span class="pre">seamm.builder.</span></span><span class="sig-name descname"><span class="pre">is_expression</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">value</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/seamm/builder.html#is_expression"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#seamm.builder.is_expression" title="Link to this definition">#</a></dt>
 <dd><p>Whether a value is a variable or expression, such as ‘$SMILES’ or ‘=2*$n’,
 or text with variables in it, such as ‘/data/${name}.sdf’.</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="seamm.builder.results_problems">
+<span class="sig-prename descclassname"><span class="pre">seamm.builder.</span></span><span class="sig-name descname"><span class="pre">results_problems</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">node</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">where</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">''</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/seamm/builder.html#results_problems"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#seamm.builder.results_problems" title="Link to this definition">#</a></dt>
+<dd><p>The problems with a step’s ‘results’ parameter, each with its fix.</p>
+<p>They are warnings, not errors: the job has always run with them, skipping
+what it could not use, and older flowcharts have results and property names
+that a step has since renamed. A flowchart being built is held to the step’s
+current results (see <code class="xref py py-func docutils literal notranslate"><span class="pre">_check_results()</span></code>).</p>
 </dd></dl>
 
 <dl class="py function">
@@ -3296,6 +3306,30 @@ results.</p>
 </dd></dl>
 
 <dl class="py method">
+<dt class="sig sig-object py" id="seamm.node.Node.checked_results">
+<span class="sig-name descname"><span class="pre">checked_results</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">printer</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">report</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/seamm/node.html#Node.checked_results"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#seamm.node.Node.checked_results" title="Link to this definition">#</a></dt>
+<dd><p>The ‘results’ parameter, checked against the step’s metadata.</p>
+<p>A flowchart built by hand or by a script can hold values the editor never
+writes, e.g. <code class="docutils literal notranslate"><span class="pre">property:</span> <span class="pre">yes</span></code> for the property’s name. These are corrected
+(see <a class="reference internal" href="#seamm.results_check.check_results" title="seamm.results_check.check_results"><code class="xref py py-func docutils literal notranslate"><span class="pre">seamm.results_check.check_results()</span></code></a>) rather than skipped, which
+lost the results silently.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>printer</strong> (<em>logging.Logger</em><em>, </em><em>optional</em>) – Where to report what was corrected, if <code class="docutils literal notranslate"><span class="pre">report</span></code> is True.</p></li>
+<li><p><strong>report</strong> (<em>bool</em><em>, </em><em>optional</em>) – Report what was corrected in the job’s output, default False.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>The corrected value of the ‘results’ parameter.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>dict</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
 <dt class="sig sig-object py" id="seamm.node.Node.checkpoint_variable">
 <span class="sig-name descname"><span class="pre">checkpoint_variable</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">name</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">value</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/seamm/node.html#Node.checkpoint_variable"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#seamm.node.Node.checkpoint_variable" title="Link to this definition">#</a></dt>
 <dd><p>Save a variable this step set that is not plain data, for a resume.</p>
@@ -4489,6 +4523,60 @@ the parameter and its value, which <code class="docutils literal notranslate"><s
 <dt class="sig sig-object py" id="seamm.problems.severity">
 <span class="sig-prename descclassname"><span class="pre">seamm.problems.</span></span><span class="sig-name descname"><span class="pre">severity</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">problem</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/seamm/problems.html#severity"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#seamm.problems.severity" title="Link to this definition">#</a></dt>
 <dd><p>The severity of a problem; a plain string is an error.</p>
+</dd></dl>
+
+</section>
+<section id="module-seamm.results_check">
+<span id="seamm-results-check-module"></span><h2>seamm.results_check module<a class="headerlink" href="#module-seamm.results_check" title="Link to this heading">#</a></h2>
+<p>Checking the ‘results’ parameter of a step against the step’s metadata.</p>
+<p>The ‘results’ parameter says which of a step’s results to keep, and where: as a
+property of the configuration, in a variable, in a table, or in the JSON results. The
+editor writes it from checkboxes, so it is always well formed there; a flowchart built
+from a spec, by a script or by hand can hold anything. A value the step cannot use was
+skipped quietly when the job ran, e.g. <code class="docutils literal notranslate"><span class="pre">property:</span> <span class="pre">yes</span></code> stored no energy at all.</p>
+<p><a class="reference internal" href="#seamm.results_check.check_results" title="seamm.results_check.check_results"><code class="xref py py-func docutils literal notranslate"><span class="pre">check_results()</span></code></a> checks the value and returns a corrected copy:</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">property</span></code> must be the name in the step’s metadata, which is what the editor’s
+checkbox writes. <code class="docutils literal notranslate"><span class="pre">True</span></code> (or ‘yes’) means that name, <code class="docutils literal notranslate"><span class="pre">False</span></code> (or ‘no’) means do
+not store the property. Any other name is reported, and corrected to the
+metadata’s unless <code class="docutils literal notranslate"><span class="pre">keep_names</span></code> – older flowcharts have older names.</p></li>
+<li><p>A table needs a column, and a column a table.</p></li>
+<li><p>Fields other than property, table, column, variable, units and json, and results
+the step does not have, are errors and are dropped from the corrected copy.</p></li>
+</ul>
+<dl class="py data">
+<dt class="sig sig-object py" id="seamm.results_check.FIELDS">
+<span class="sig-prename descclassname"><span class="pre">seamm.results_check.</span></span><span class="sig-name descname"><span class="pre">FIELDS</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">('property',</span> <span class="pre">'table',</span> <span class="pre">'column',</span> <span class="pre">'variable',</span> <span class="pre">'units',</span> <span class="pre">'json')</span></span><a class="headerlink" href="#seamm.results_check.FIELDS" title="Link to this definition">#</a></dt>
+<dd><p>The fields of an entry in the ‘results’ parameter</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="seamm.results_check.check_results">
+<span class="sig-prename descclassname"><span class="pre">seamm.results_check.</span></span><span class="sig-name descname"><span class="pre">check_results</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">results</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">metadata</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">keep_names</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/seamm/results_check.html#check_results"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#seamm.results_check.check_results" title="Link to this definition">#</a></dt>
+<dd><p>Check the value of a step’s ‘results’ parameter.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>results</strong> (<em>dict</em>) – The value of the ‘results’ parameter: the results to keep, each a dict of
+where to keep it.</p></li>
+<li><p><strong>metadata</strong> (<em>dict</em>) – The step’s <code class="docutils literal notranslate"><span class="pre">metadata[&quot;results&quot;]</span></code>.</p></li>
+<li><p><strong>keep_names</strong> (<em>bool</em><em>, </em><em>optional</em>) – Keep a property name other than the metadata’s in <code class="docutils literal notranslate"><span class="pre">fixed</span></code>, rather than
+correcting it. Older flowcharts have older names, e.g. ‘surface
+area#MOPAC’ rather than ‘surface area#MOPAC#{model}’, which still work.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><ul class="simple">
+<li><p><strong>fixed</strong> (<em>dict</em>) – The value with every problem corrected: the property name the metadata
+gives, and entries or fields the step cannot use left out.</p></li>
+<li><p><strong>notes</strong> (<em>[str]</em>) – Values understood and corrected, such as <code class="docutils literal notranslate"><span class="pre">property:</span> <span class="pre">yes</span></code>. Not errors.</p></li>
+<li><p><strong>names</strong> (<em>[str]</em>) – Property names other than the metadata’s, e.g. from an older version of
+the step: wrong in a new flowchart, but an older one still works.</p></li>
+<li><p><strong>errors</strong> (<em>[str]</em>) – Values that are wrong.</p></li>
+</ul>
+</p>
+</dd>
+</dl>
 </dd></dl>
 
 </section>
@@ -7071,6 +7159,7 @@ Simulation Environment for Atomistic and Molecular Modeling.</p>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#seamm.builder.check_expression"><code class="docutils literal notranslate"><span class="pre">check_expression()</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#seamm.builder.check_value"><code class="docutils literal notranslate"><span class="pre">check_value()</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#seamm.builder.is_expression"><code class="docutils literal notranslate"><span class="pre">is_expression()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#seamm.builder.results_problems"><code class="docutils literal notranslate"><span class="pre">results_problems()</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#seamm.builder.set_parameters"><code class="docutils literal notranslate"><span class="pre">set_parameters()</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#seamm.builder.validate"><code class="docutils literal notranslate"><span class="pre">validate()</span></code></a></li>
 </ul>
@@ -7364,6 +7453,7 @@ Simulation Environment for Atomistic and Molecular Modeling.</p>
 <li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#seamm.node.Node.all_options"><code class="docutils literal notranslate"><span class="pre">Node.all_options</span></code></a></li>
 <li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#seamm.node.Node.analyze"><code class="docutils literal notranslate"><span class="pre">Node.analyze()</span></code></a></li>
 <li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#seamm.node.Node.calculation"><code class="docutils literal notranslate"><span class="pre">Node.calculation</span></code></a></li>
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#seamm.node.Node.checked_results"><code class="docutils literal notranslate"><span class="pre">Node.checked_results()</span></code></a></li>
 <li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#seamm.node.Node.checkpoint_variable"><code class="docutils literal notranslate"><span class="pre">Node.checkpoint_variable()</span></code></a></li>
 <li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#seamm.node.Node.close_printing"><code class="docutils literal notranslate"><span class="pre">Node.close_printing()</span></code></a></li>
 <li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#seamm.node.Node.connections"><code class="docutils literal notranslate"><span class="pre">Node.connections()</span></code></a></li>
@@ -7514,6 +7604,11 @@ Simulation Environment for Atomistic and Molecular Modeling.</p>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#seamm.problems.fixes"><code class="docutils literal notranslate"><span class="pre">fixes()</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#seamm.problems.is_error"><code class="docutils literal notranslate"><span class="pre">is_error()</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#seamm.problems.severity"><code class="docutils literal notranslate"><span class="pre">severity()</span></code></a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#module-seamm.results_check">seamm.results_check module</a><ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#seamm.results_check.FIELDS"><code class="docutils literal notranslate"><span class="pre">FIELDS</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#seamm.results_check.check_results"><code class="docutils literal notranslate"><span class="pre">check_results()</span></code></a></li>
 </ul>
 </li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#module-seamm.seammrc">seamm.seammrc module</a><ul class="pst-show_toc_level nav section-nav flex-column">
@@ -7914,8 +8009,8 @@ Simulation Environment for Atomistic and Molecular Modeling.</p>
   </div>
   
   <!-- Scripts loaded after <body> so the DOM is not blocked -->
-  <script defer src="../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8"></script>
-<script defer src="../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8"></script>
+  <script defer src="../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08"></script>
+<script defer src="../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08"></script>
 
   <footer class="bd-footer">
 <div class="bd-footer__inner bd-page-width">
@@ -7927,7 +8022,7 @@ Simulation Environment for Atomistic and Molecular Modeling.</p>
         <div class="footer-item">
 <p class="theme-version">
   <!-- # L10n: Setting the PST URL as an argument as this does not need to be localized -->
-  Built with the <a href="https://pydata-sphinx-theme.readthedocs.io/en/stable/index.html">PyData Sphinx Theme</a> 0.24.0.
+  Built with the <a href="https://pydata-sphinx-theme.readthedocs.io/en/stable/index.html">PyData Sphinx Theme</a> 0.25.0.
 </p></div>
       
     </div>

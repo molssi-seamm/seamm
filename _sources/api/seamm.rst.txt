@@ -164,6 +164,14 @@ seamm.problems module
    :show-inheritance:
    :undoc-members:
 
+seamm.results\_check module
+---------------------------
+
+.. automodule:: seamm.results_check
+   :members:
+   :show-inheritance:
+   :undoc-members:
+
 seamm.seammrc module
 --------------------
 
