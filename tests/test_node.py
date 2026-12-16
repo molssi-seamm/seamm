@@ -432,7 +432,14 @@ def test_store_properties():
         node = types.SimpleNamespace(
             model="HF",
             metadata=metadata,
-            parameters={"results": types.SimpleNamespace(value={"picked": {}})},
+            parameters={
+                "results": types.SimpleNamespace(
+                    value={
+                        "picked": {"property": "total energy#Other#{model}"},
+                        "ZPE": {"table": "results", "column": "ZPE"},
+                    }
+                )
+            },
             logger=logging.getLogger("test"),
         )
         data = {"energy": -40.0, "ZPE": 0.01, "picked": -1.0, "missing": None}
@@ -441,9 +448,10 @@ def test_store_properties():
         )
         stored = properties.get("*")
         assert stored["total energy#Test#HF"]["value"] == -40.0
-        # converted to the property's units
+        # converted to the property's units; selected, but only for a table, so
+        # stored here as nothing else stores the property
         assert stored["ZPE#Test#HF"]["value"] == pytest.approx(26.255, abs=1e-3)
-        # selected results are left to store_results()
+        # results selected as properties are left to store_results()
         assert "total energy#Other#HF" not in stored
     finally:
         db.close()
