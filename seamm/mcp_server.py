@@ -812,22 +812,61 @@ def _file_list(data):
     return result
 
 
-def list_job_files(dashboard: str, job_id: int) -> list[dict]:
+def _in_folder(path, folder, depth):
+    """Whether a file's path is under ``folder``, at most ``depth`` levels down."""
+    parts = path.split("/")
+    top = [p for p in folder.split("/") if p] if folder else []
+    if parts[: len(top)] != top or len(parts) == len(top):
+        return False
+    return depth is None or len(parts) - len(top) <= depth
+
+
+def list_job_files(
+    dashboard: str, job_id: int, path: str | None = None, depth: int | None = None
+) -> list[dict]:
     """The files a job has written so far: job.out, each step's step.out, tables
     (.csv), structures, graphs and so on, by path within the job.
+
+    A job with a long loop can have hundreds of thousands of files, of which only
+    the first 20,000 are listed; the last entry then says so. List a folder of it
+    with ``path`` (e.g. "7" for the loop at step 7), and limit how far down with
+    ``depth`` (1: only the files in the folder itself).
 
     Args:
         dashboard: The dashboard (see list_dashboards).
         job_id: The job's id.
+        path: Only the files under this folder of the job. The paths returned
+            are still within the job.
+        depth: Only the files at most this many levels below the folder.
     """
     client = _dashboard(dashboard)
-    response = client._url_get(f"/api/jobs/{int(job_id)}/files")
+    params = {}
+    if path:
+        params["path"] = path
+    if depth is not None:
+        params["depth"] = int(depth)
+    response = client._url_get(f"/api/jobs/{int(job_id)}/files", params=params)
     if response.status_code != 200:
         raise ValueError(
             f"Could not list the files of job {job_id} on '{dashboard}' (code "
             f"{response.status_code})."
         )
-    return _file_list(response.json())
+    # The old Dashboard ignores path and depth, so they are applied here too
+    files = [
+        f
+        for f in _file_list(response.json())
+        if _in_folder(f["path"], path, None if depth is None else int(depth))
+    ]
+    if response.headers.get("X-Truncated") == "true":
+        files.append(
+            {
+                "note": (
+                    f"Only the first {len(files)} files are listed. List a folder "
+                    "with path, or fewer levels with depth."
+                )
+            }
+        )
+    return files
 
 
 def read_job_file(

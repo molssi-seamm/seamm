@@ -1,6 +1,12 @@
 =======
 History
 =======
+2026.12.19 -- The MCP tool list_job_files can list a folder of a job
+    * ``path`` lists only the files under a folder of the job, and ``depth`` limits how
+      far down. A job with a long loop can have hundreds of thousands of files; the
+      WebUI (2026.12.19) lists at most 20,000 at once, and the list then ends with a
+      note saying so.
+
 2026.12.16 -- Bugfix: results to keep that a step could not use were skipped silently
     * A 'results' value the editor never writes, e.g. ``property: yes`` instead of the
       property's name, stored nothing when the job ran, with no message in the job's
