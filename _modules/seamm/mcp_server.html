@@ -6,7 +6,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>seamm.mcp_server &#8212; SEAMM 2026.12.16 documentation</title>
+    <title>seamm.mcp_server &#8212; SEAMM 2026.12.19 documentation</title>
   
   
   
@@ -47,7 +47,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
 })(window,document,'script','dataLayer','GTM-PQXXTJ2');</script>
 <!-- End Google Tag Manager -->
 
-    <script src="../../_static/documentation_options.js?v=7f226844"></script>
+    <script src="../../_static/documentation_options.js?v=9738cb86"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -61,7 +61,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="2026.12.16" />
+  <meta name="docsearch:version" content="2026.12.19" />
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -1357,24 +1357,63 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     <span class="k">return</span> <span class="n">result</span>
 
 
+<span class="k">def</span><span class="w"> </span><span class="nf">_in_folder</span><span class="p">(</span><span class="n">path</span><span class="p">,</span> <span class="n">folder</span><span class="p">,</span> <span class="n">depth</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Whether a file's path is under ``folder``, at most ``depth`` levels down."""</span>
+    <span class="n">parts</span> <span class="o">=</span> <span class="n">path</span><span class="o">.</span><span class="n">split</span><span class="p">(</span><span class="s2">"/"</span><span class="p">)</span>
+    <span class="n">top</span> <span class="o">=</span> <span class="p">[</span><span class="n">p</span> <span class="k">for</span> <span class="n">p</span> <span class="ow">in</span> <span class="n">folder</span><span class="o">.</span><span class="n">split</span><span class="p">(</span><span class="s2">"/"</span><span class="p">)</span> <span class="k">if</span> <span class="n">p</span><span class="p">]</span> <span class="k">if</span> <span class="n">folder</span> <span class="k">else</span> <span class="p">[]</span>
+    <span class="k">if</span> <span class="n">parts</span><span class="p">[:</span> <span class="nb">len</span><span class="p">(</span><span class="n">top</span><span class="p">)]</span> <span class="o">!=</span> <span class="n">top</span> <span class="ow">or</span> <span class="nb">len</span><span class="p">(</span><span class="n">parts</span><span class="p">)</span> <span class="o">==</span> <span class="nb">len</span><span class="p">(</span><span class="n">top</span><span class="p">):</span>
+        <span class="k">return</span> <span class="kc">False</span>
+    <span class="k">return</span> <span class="n">depth</span> <span class="ow">is</span> <span class="kc">None</span> <span class="ow">or</span> <span class="nb">len</span><span class="p">(</span><span class="n">parts</span><span class="p">)</span> <span class="o">-</span> <span class="nb">len</span><span class="p">(</span><span class="n">top</span><span class="p">)</span> <span class="o">&lt;=</span> <span class="n">depth</span>
+
+
 <div class="viewcode-block" id="list_job_files">
 <a class="viewcode-back" href="../../api/seamm.html#seamm.mcp_server.list_job_files">[docs]</a>
-<span class="k">def</span><span class="w"> </span><span class="nf">list_job_files</span><span class="p">(</span><span class="n">dashboard</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">job_id</span><span class="p">:</span> <span class="nb">int</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="nb">dict</span><span class="p">]:</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">list_job_files</span><span class="p">(</span>
+    <span class="n">dashboard</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">job_id</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">path</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">depth</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="nb">dict</span><span class="p">]:</span>
 <span class="w">    </span><span class="sd">"""The files a job has written so far: job.out, each step's step.out, tables</span>
 <span class="sd">    (.csv), structures, graphs and so on, by path within the job.</span>
+
+<span class="sd">    A job with a long loop can have hundreds of thousands of files, of which only</span>
+<span class="sd">    the first 20,000 are listed; the last entry then says so. List a folder of it</span>
+<span class="sd">    with ``path`` (e.g. "7" for the loop at step 7), and limit how far down with</span>
+<span class="sd">    ``depth`` (1: only the files in the folder itself).</span>
 
 <span class="sd">    Args:</span>
 <span class="sd">        dashboard: The dashboard (see list_dashboards).</span>
 <span class="sd">        job_id: The job's id.</span>
+<span class="sd">        path: Only the files under this folder of the job. The paths returned</span>
+<span class="sd">            are still within the job.</span>
+<span class="sd">        depth: Only the files at most this many levels below the folder.</span>
 <span class="sd">    """</span>
     <span class="n">client</span> <span class="o">=</span> <span class="n">_dashboard</span><span class="p">(</span><span class="n">dashboard</span><span class="p">)</span>
-    <span class="n">response</span> <span class="o">=</span> <span class="n">client</span><span class="o">.</span><span class="n">_url_get</span><span class="p">(</span><span class="sa">f</span><span class="s2">"/api/jobs/</span><span class="si">{</span><span class="nb">int</span><span class="p">(</span><span class="n">job_id</span><span class="p">)</span><span class="si">}</span><span class="s2">/files"</span><span class="p">)</span>
+    <span class="n">params</span> <span class="o">=</span> <span class="p">{}</span>
+    <span class="k">if</span> <span class="n">path</span><span class="p">:</span>
+        <span class="n">params</span><span class="p">[</span><span class="s2">"path"</span><span class="p">]</span> <span class="o">=</span> <span class="n">path</span>
+    <span class="k">if</span> <span class="n">depth</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="n">params</span><span class="p">[</span><span class="s2">"depth"</span><span class="p">]</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">depth</span><span class="p">)</span>
+    <span class="n">response</span> <span class="o">=</span> <span class="n">client</span><span class="o">.</span><span class="n">_url_get</span><span class="p">(</span><span class="sa">f</span><span class="s2">"/api/jobs/</span><span class="si">{</span><span class="nb">int</span><span class="p">(</span><span class="n">job_id</span><span class="p">)</span><span class="si">}</span><span class="s2">/files"</span><span class="p">,</span> <span class="n">params</span><span class="o">=</span><span class="n">params</span><span class="p">)</span>
     <span class="k">if</span> <span class="n">response</span><span class="o">.</span><span class="n">status_code</span> <span class="o">!=</span> <span class="mi">200</span><span class="p">:</span>
         <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
             <span class="sa">f</span><span class="s2">"Could not list the files of job </span><span class="si">{</span><span class="n">job_id</span><span class="si">}</span><span class="s2"> on '</span><span class="si">{</span><span class="n">dashboard</span><span class="si">}</span><span class="s2">' (code "</span>
             <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">response</span><span class="o">.</span><span class="n">status_code</span><span class="si">}</span><span class="s2">)."</span>
         <span class="p">)</span>
-    <span class="k">return</span> <span class="n">_file_list</span><span class="p">(</span><span class="n">response</span><span class="o">.</span><span class="n">json</span><span class="p">())</span></div>
+    <span class="c1"># The old Dashboard ignores path and depth, so they are applied here too</span>
+    <span class="n">files</span> <span class="o">=</span> <span class="p">[</span>
+        <span class="n">f</span>
+        <span class="k">for</span> <span class="n">f</span> <span class="ow">in</span> <span class="n">_file_list</span><span class="p">(</span><span class="n">response</span><span class="o">.</span><span class="n">json</span><span class="p">())</span>
+        <span class="k">if</span> <span class="n">_in_folder</span><span class="p">(</span><span class="n">f</span><span class="p">[</span><span class="s2">"path"</span><span class="p">],</span> <span class="n">path</span><span class="p">,</span> <span class="kc">None</span> <span class="k">if</span> <span class="n">depth</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="nb">int</span><span class="p">(</span><span class="n">depth</span><span class="p">))</span>
+    <span class="p">]</span>
+    <span class="k">if</span> <span class="n">response</span><span class="o">.</span><span class="n">headers</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"X-Truncated"</span><span class="p">)</span> <span class="o">==</span> <span class="s2">"true"</span><span class="p">:</span>
+        <span class="n">files</span><span class="o">.</span><span class="n">append</span><span class="p">(</span>
+            <span class="p">{</span>
+                <span class="s2">"note"</span><span class="p">:</span> <span class="p">(</span>
+                    <span class="sa">f</span><span class="s2">"Only the first </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">files</span><span class="p">)</span><span class="si">}</span><span class="s2"> files are listed. List a folder "</span>
+                    <span class="s2">"with path, or fewer levels with depth."</span>
+                <span class="p">)</span>
+            <span class="p">}</span>
+        <span class="p">)</span>
+    <span class="k">return</span> <span class="n">files</span></div>
 
 
 

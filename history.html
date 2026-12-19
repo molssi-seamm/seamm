@@ -7,7 +7,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
-    <title>History &#8212; SEAMM 2026.12.16 documentation</title>
+    <title>History &#8212; SEAMM 2026.12.19 documentation</title>
   
   
   
@@ -48,7 +48,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
 })(window,document,'script','dataLayer','GTM-PQXXTJ2');</script>
 <!-- End Google Tag Manager -->
 
-    <script src="_static/documentation_options.js?v=7f226844"></script>
+    <script src="_static/documentation_options.js?v=9738cb86"></script>
     <script src="_static/doctools.js?v=fd6eb6e6"></script>
     <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="_static/clipboard.min.js?v=a7894cd8"></script>
@@ -63,7 +63,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="2026.12.16" />
+  <meta name="docsearch:version" content="2026.12.19" />
   
     
     <script src="_static/searchtools.js"></script>
@@ -506,6 +506,13 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
   <section id="history">
 <h1>History<a class="headerlink" href="#history" title="Link to this heading">#</a></h1>
 <dl class="simple">
+<dt>2026.12.19 – The MCP tool list_job_files can list a folder of a job</dt><dd><ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">path</span></code> lists only the files under a folder of the job, and <code class="docutils literal notranslate"><span class="pre">depth</span></code> limits how
+far down. A job with a long loop can have hundreds of thousands of files; the
+WebUI (2026.12.19) lists at most 20,000 at once, and the list then ends with a
+note saying so.</p></li>
+</ul>
+</dd>
 <dt>2026.12.16 – Bugfix: results to keep that a step could not use were skipped silently</dt><dd><ul class="simple">
 <li><p>A ‘results’ value the editor never writes, e.g. <code class="docutils literal notranslate"><span class="pre">property:</span> <span class="pre">yes</span></code> instead of the
 property’s name, stored nothing when the job ran, with no message in the job’s

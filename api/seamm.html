@@ -7,7 +7,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
-    <title>seamm package &#8212; SEAMM 2026.12.16 documentation</title>
+    <title>seamm package &#8212; SEAMM 2026.12.19 documentation</title>
   
   
   
@@ -48,7 +48,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
 })(window,document,'script','dataLayer','GTM-PQXXTJ2');</script>
 <!-- End Google Tag Manager -->
 
-    <script src="../_static/documentation_options.js?v=7f226844"></script>
+    <script src="../_static/documentation_options.js?v=9738cb86"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -64,7 +64,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="2026.12.16" />
+  <meta name="docsearch:version" content="2026.12.19" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -2943,14 +2943,21 @@ without logins needs none).</p>
 
 <dl class="py function">
 <dt class="sig sig-object py" id="seamm.mcp_server.list_job_files">
-<span class="sig-prename descclassname"><span class="pre">seamm.mcp_server.</span></span><span class="sig-name descname"><span class="pre">list_job_files</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">dashboard</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">job_id</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">list</span><span class="p"><span class="pre">[</span></span><span class="pre">dict</span><span class="p"><span class="pre">]</span></span></span></span><a class="reference internal" href="../_modules/seamm/mcp_server.html#list_job_files"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#seamm.mcp_server.list_job_files" title="Link to this definition">#</a></dt>
+<span class="sig-prename descclassname"><span class="pre">seamm.mcp_server.</span></span><span class="sig-name descname"><span class="pre">list_job_files</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">dashboard</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">job_id</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">path</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">depth</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">list</span><span class="p"><span class="pre">[</span></span><span class="pre">dict</span><span class="p"><span class="pre">]</span></span></span></span><a class="reference internal" href="../_modules/seamm/mcp_server.html#list_job_files"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#seamm.mcp_server.list_job_files" title="Link to this definition">#</a></dt>
 <dd><p>The files a job has written so far: job.out, each step’s step.out, tables
 (.csv), structures, graphs and so on, by path within the job.</p>
+<p>A job with a long loop can have hundreds of thousands of files, of which only
+the first 20,000 are listed; the last entry then says so. List a folder of it
+with <code class="docutils literal notranslate"><span class="pre">path</span></code> (e.g. “7” for the loop at step 7), and limit how far down with
+<code class="docutils literal notranslate"><span class="pre">depth</span></code> (1: only the files in the folder itself).</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
 <li><p><strong>dashboard</strong> – The dashboard (see list_dashboards).</p></li>
 <li><p><strong>job_id</strong> – The job’s id.</p></li>
+<li><p><strong>path</strong> – Only the files under this folder of the job. The paths returned
+are still within the job.</p></li>
+<li><p><strong>depth</strong> – Only the files at most this many levels below the folder.</p></li>
 </ul>
 </dd>
 </dl>
