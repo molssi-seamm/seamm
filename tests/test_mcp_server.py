@@ -275,6 +275,7 @@ class FakeDashboard:
         self.status_of_job = "submitted"
         self.posted = []
         self.response = (200, {})
+        self.files = ([], {})
 
     def status(self):
         return "running"
@@ -295,6 +296,11 @@ class FakeDashboard:
             "status": self.status_of_job,
             "parameters": {"queue": "q"},
         }
+
+    def _url_get(self, url, params=None, **kw):
+        self.got = (url, params)
+        files, headers = self.files
+        return SimpleNamespace(status_code=200, json=lambda: files, headers=headers)
 
     def _url_post(self, url, headers={}, json_data={}, **kw):
         self.posted.append(url)
@@ -495,3 +501,26 @@ def test_resume_on_an_older_web_ui(fake):
     client.response = (404, {})
     with pytest.raises(ValueError, match="cannot resume jobs"):
         mcp_server.resume_job("fake", 7)
+
+
+def test_list_job_files_path_and_depth(fake):
+    client = fake()
+    files = [
+        {"path": p, "size": 1}
+        for p in ("job.out", "7/loop.txt", "7/iter_1/iteration.out", "7/iter_1/3/a")
+    ]
+    client.files = (files, {})
+    listed = mcp_server.list_job_files("fake", 1, path="7", depth=2)
+    assert client.got == ("/api/jobs/1/files", {"path": "7", "depth": 2})
+    # Applied here too, for the old Dashboard, which ignores them
+    assert [f["path"] for f in listed] == ["7/loop.txt", "7/iter_1/iteration.out"]
+    assert [f["path"] for f in mcp_server.list_job_files("fake", 1)] == [
+        f["path"] for f in files
+    ]
+    assert client.got == ("/api/jobs/1/files", {})
+
+    # The web UI says when it listed only the first files
+    client.files = (files[:2], {"X-Truncated": "true"})
+    listed = mcp_server.list_job_files("fake", 1)
+    assert [f.get("path") for f in listed] == ["job.out", "7/loop.txt", None]
+    assert "first 2 files" in listed[-1]["note"]
