@@ -1,6 +1,15 @@
 =======
 History
 =======
+2026.12.20 -- A file of another job may be in an archived loop
+    * A ``job://<n>/...`` reference to a file of another job that has been archived
+      in a loop's ``seamm_iterations.zip`` now works: the file is copied into this
+      job, under ``job_refs/<n>/``, and that copy used (a job never writes into
+      another). Files on disk are used in place, as before.
+    * The ``job:`` references are now parsed and found by ``seamm_util.job_files``,
+      the one place for them, shared with Read Structure and scripts. Needs
+      seamm-util 2026.12.20.
+
 2026.12.19 -- The MCP tool list_job_files can list a folder of a job
     * ``path`` lists only the files under a folder of the job, and ``depth`` limits how
       far down. A job with a long loop can have hundreds of thousands of files; the

@@ -455,3 +455,31 @@ def test_store_properties():
         assert "total energy#Other#HF" not in stored
     finally:
         db.close()
+
+
+def test_file_path_other_job_archived_file_is_copied_here(tmp_path):
+    """A file of another job archived in a loop's seamm_iterations.zip is copied
+    into this job (job_refs/<n>/), never written into the other job."""
+    import zipfile
+
+    jobs_root = tmp_path / "Jobs"
+    this_job = jobs_root / "projects" / "default" / "Job_000001"
+    this_job.mkdir(parents=True)
+    other = jobs_root / "projects" / "other" / "Job_000005"
+    (other / "7").mkdir(parents=True)
+    with zipfile.ZipFile(other / "7" / "seamm_iterations.zip", "w") as z:
+        z.writestr("iter_2/final.sdf", "archived\n")
+    (other / "structure.sdf").write_text("on disk\n")
+    node = _FakeNode(wd=this_job / "3", job_path=this_job)
+
+    path = seamm.Node.file_path(node, "job://5/structure.sdf", read_only=True)
+    assert path == other / "structure.sdf"
+
+    path = seamm.Node.file_path(node, "job://5/7/iter_2/final.sdf", read_only=True)
+    assert path == this_job / "job_refs" / "5" / "7" / "iter_2" / "final.sdf"
+    assert path.read_text() == "archived\n"
+    assert sorted(p.name for p in (other / "7").iterdir()) == ["seamm_iterations.zip"]
+
+    missing = seamm.Node.file_path(node, "job://5/7/iter_9/x.sdf", read_only=True)
+    assert missing == other / "7" / "iter_9" / "x.sdf"
+    assert not missing.exists()

@@ -29,6 +29,7 @@ import reference_handler
 import seamm
 from seamm_util import CompactJSONEncoder, Q_
 import seamm_util
+from seamm_util import job_files
 from seamm_util.printing import FormattedText as __
 import seamm_util.printing as printing
 
@@ -622,7 +623,12 @@ class Node(collections.abc.Hashable):
               ``n``, located via SEAMM's managed ``Jobs/*/*/Job_NNNNNN``
               layout. Only resolved when `read_only` is True: a job may
               read another job's files, but must never write into one, so
-              this raises otherwise.
+              this raises otherwise. A file of that job archived in a loop's
+              ``seamm_iterations.zip`` is copied into this job, under
+              ``job_refs/<n>/``, and that copy's path returned.
+
+            The references are handled by :mod:`seamm_util.job_files`, the one
+            place for them, which other code (e.g. scripts) can use too.
         relative_to : pathlib.Path, optional
             The directory a plain relative path is resolved against.
             Defaults to this step's own working directory (`self.wd`).
@@ -657,7 +663,11 @@ class Node(collections.abc.Hashable):
                         "read_only=True -- a job cannot write into another "
                         "job."
                     )
-                return self._other_job_path(job_no) / tail
+                return job_files.readable_path(
+                    self._other_job_path(job_no),
+                    tail,
+                    self.job_path / "job_refs" / str(job_no),
+                )
             path = Path(path).expanduser()
 
         if path.is_absolute():
@@ -667,34 +677,10 @@ class Node(collections.abc.Hashable):
     @staticmethod
     def _parse_job_reference(path):
         """Parse a ``job:`` string into ``(job_no, tail)``, or None if `path`
-        is not a ``job:`` reference at all.
-
-        ``job:NAME`` and ``job:///NAME`` (this job, no number) return
-        ``(None, "NAME")``; ``job://<n>/NAME`` returns ``(n, "NAME")``.
-        Raises ValueError for a malformed ``job:`` reference (e.g. a single
-        slash, or a non-numeric job number).
+        is not a ``job:`` reference at all (see
+        :func:`seamm_util.job_files.parse_job_reference`).
         """
-        if not path.startswith("job:"):
-            return None
-        rest = path[4:]
-        if rest.startswith("//"):
-            after = rest[2:]
-            if after.startswith("/"):
-                return None, after[1:]
-            job_no_str, sep, tail = after.partition("/")
-            if not sep:
-                raise ValueError(f"Malformed job reference '{path}'.")
-            try:
-                job_no = int(job_no_str)
-            except ValueError:
-                raise ValueError(
-                    f"Malformed job reference '{path}': '{job_no_str}' is "
-                    "not a job number."
-                )
-            return job_no, tail
-        if rest.startswith("/"):
-            raise ValueError(f"Malformed job reference '{path}'.")
-        return None, rest
+        return job_files.parse_job_reference(path)
 
     def _other_job_path(self, job_no):
         """The root directory of job number `job_no`, found via SEAMM's
@@ -702,21 +688,8 @@ class Node(collections.abc.Hashable):
         this job's own root directory). Raises ValueError if that layout
         cannot be found, or if the job cannot be found or is ambiguous.
         """
-        jobs_root = Path(self.flowchart.root_directory).parent.parent.parent
-        if jobs_root.name != "Jobs":
-            raise ValueError(
-                f"Could not find the 'Jobs' root above this job ('{jobs_root}' "
-                "is not named 'Jobs') -- referencing another job by number "
-                "needs SEAMM's managed Jobs/<project>/Job_NNNNNN directory "
-                "layout."
-            )
-        paths = [*jobs_root.glob(f"*/*/Job_{job_no:06d}")]
-        if len(paths) == 0:
-            raise ValueError(f"Could not find job '{job_no}'.")
-        if len(paths) > 1:
-            listing = "\n\t".join(str(p) for p in paths)
-            raise ValueError(f"Found multiple matches for job {job_no}:\n\t{listing}")
-        return paths[0]
+        root = job_files.jobs_root(self.flowchart.root_directory)
+        return job_files.find_job(job_no, root)
 
     def get_gui_data(self, key, gui=None):
         """Return an element from the GUI dictionary"""
