@@ -7,7 +7,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
-    <title>seamm package &#8212; SEAMM 2026.12.19 documentation</title>
+    <title>seamm package &#8212; SEAMM 2026.12.20 documentation</title>
   
   
   
@@ -48,7 +48,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
 })(window,document,'script','dataLayer','GTM-PQXXTJ2');</script>
 <!-- End Google Tag Manager -->
 
-    <script src="../_static/documentation_options.js?v=9738cb86"></script>
+    <script src="../_static/documentation_options.js?v=bd830c5c"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -64,7 +64,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="2026.12.19" />
+  <meta name="docsearch:version" content="2026.12.20" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -3522,8 +3522,12 @@ not a security boundary, just path resolution.</p>
 <code class="docutils literal notranslate"><span class="pre">n</span></code>, located via SEAMM’s managed <code class="docutils literal notranslate"><span class="pre">Jobs/*/*/Job_NNNNNN</span></code>
 layout. Only resolved when <cite>read_only</cite> is True: a job may
 read another job’s files, but must never write into one, so
-this raises otherwise.</p></li>
+this raises otherwise. A file of that job archived in a loop’s
+<code class="docutils literal notranslate"><span class="pre">seamm_iterations.zip</span></code> is copied into this job, under
+<code class="docutils literal notranslate"><span class="pre">job_refs/&lt;n&gt;/</span></code>, and that copy’s path returned.</p></li>
 </ul>
+<p>The references are handled by <code class="xref py py-mod docutils literal notranslate"><span class="pre">seamm_util.job_files</span></code>, the one
+place for them, which other code (e.g. scripts) can use too.</p>
 </p></li>
 <li><p><strong>relative_to</strong> (<em>pathlib.Path</em><em>, </em><em>optional</em>) – The directory a plain relative path is resolved against.
 Defaults to this step’s own working directory (<cite>self.wd</cite>).</p></li>

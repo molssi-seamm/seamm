@@ -6,7 +6,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>seamm.node &#8212; SEAMM 2026.12.19 documentation</title>
+    <title>seamm.node &#8212; SEAMM 2026.12.20 documentation</title>
   
   
   
@@ -47,7 +47,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
 })(window,document,'script','dataLayer','GTM-PQXXTJ2');</script>
 <!-- End Google Tag Manager -->
 
-    <script src="../../_static/documentation_options.js?v=9738cb86"></script>
+    <script src="../../_static/documentation_options.js?v=bd830c5c"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -61,7 +61,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="2026.12.19" />
+  <meta name="docsearch:version" content="2026.12.20" />
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -517,6 +517,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
 <span class="kn">import</span><span class="w"> </span><span class="nn">seamm</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">seamm_util</span><span class="w"> </span><span class="kn">import</span> <span class="n">CompactJSONEncoder</span><span class="p">,</span> <span class="n">Q_</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">seamm_util</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">seamm_util</span><span class="w"> </span><span class="kn">import</span> <span class="n">job_files</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">seamm_util.printing</span><span class="w"> </span><span class="kn">import</span> <span class="n">FormattedText</span> <span class="k">as</span> <span class="n">__</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">seamm_util.printing</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">printing</span>
 
@@ -1135,7 +1136,12 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
 <span class="sd">              ``n``, located via SEAMM's managed ``Jobs/*/*/Job_NNNNNN``</span>
 <span class="sd">              layout. Only resolved when `read_only` is True: a job may</span>
 <span class="sd">              read another job's files, but must never write into one, so</span>
-<span class="sd">              this raises otherwise.</span>
+<span class="sd">              this raises otherwise. A file of that job archived in a loop's</span>
+<span class="sd">              ``seamm_iterations.zip`` is copied into this job, under</span>
+<span class="sd">              ``job_refs/&lt;n&gt;/``, and that copy's path returned.</span>
+
+<span class="sd">            The references are handled by :mod:`seamm_util.job_files`, the one</span>
+<span class="sd">            place for them, which other code (e.g. scripts) can use too.</span>
 <span class="sd">        relative_to : pathlib.Path, optional</span>
 <span class="sd">            The directory a plain relative path is resolved against.</span>
 <span class="sd">            Defaults to this step's own working directory (`self.wd`).</span>
@@ -1170,7 +1176,11 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
                         <span class="s2">"read_only=True -- a job cannot write into another "</span>
                         <span class="s2">"job."</span>
                     <span class="p">)</span>
-                <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_other_job_path</span><span class="p">(</span><span class="n">job_no</span><span class="p">)</span> <span class="o">/</span> <span class="n">tail</span>
+                <span class="k">return</span> <span class="n">job_files</span><span class="o">.</span><span class="n">readable_path</span><span class="p">(</span>
+                    <span class="bp">self</span><span class="o">.</span><span class="n">_other_job_path</span><span class="p">(</span><span class="n">job_no</span><span class="p">),</span>
+                    <span class="n">tail</span><span class="p">,</span>
+                    <span class="bp">self</span><span class="o">.</span><span class="n">job_path</span> <span class="o">/</span> <span class="s2">"job_refs"</span> <span class="o">/</span> <span class="nb">str</span><span class="p">(</span><span class="n">job_no</span><span class="p">),</span>
+                <span class="p">)</span>
             <span class="n">path</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="n">path</span><span class="p">)</span><span class="o">.</span><span class="n">expanduser</span><span class="p">()</span>
 
         <span class="k">if</span> <span class="n">path</span><span class="o">.</span><span class="n">is_absolute</span><span class="p">():</span>
@@ -1181,34 +1191,10 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     <span class="nd">@staticmethod</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">_parse_job_reference</span><span class="p">(</span><span class="n">path</span><span class="p">):</span>
 <span class="w">        </span><span class="sd">"""Parse a ``job:`` string into ``(job_no, tail)``, or None if `path`</span>
-<span class="sd">        is not a ``job:`` reference at all.</span>
-
-<span class="sd">        ``job:NAME`` and ``job:///NAME`` (this job, no number) return</span>
-<span class="sd">        ``(None, "NAME")``; ``job://&lt;n&gt;/NAME`` returns ``(n, "NAME")``.</span>
-<span class="sd">        Raises ValueError for a malformed ``job:`` reference (e.g. a single</span>
-<span class="sd">        slash, or a non-numeric job number).</span>
+<span class="sd">        is not a ``job:`` reference at all (see</span>
+<span class="sd">        :func:`seamm_util.job_files.parse_job_reference`).</span>
 <span class="sd">        """</span>
-        <span class="k">if</span> <span class="ow">not</span> <span class="n">path</span><span class="o">.</span><span class="n">startswith</span><span class="p">(</span><span class="s2">"job:"</span><span class="p">):</span>
-            <span class="k">return</span> <span class="kc">None</span>
-        <span class="n">rest</span> <span class="o">=</span> <span class="n">path</span><span class="p">[</span><span class="mi">4</span><span class="p">:]</span>
-        <span class="k">if</span> <span class="n">rest</span><span class="o">.</span><span class="n">startswith</span><span class="p">(</span><span class="s2">"//"</span><span class="p">):</span>
-            <span class="n">after</span> <span class="o">=</span> <span class="n">rest</span><span class="p">[</span><span class="mi">2</span><span class="p">:]</span>
-            <span class="k">if</span> <span class="n">after</span><span class="o">.</span><span class="n">startswith</span><span class="p">(</span><span class="s2">"/"</span><span class="p">):</span>
-                <span class="k">return</span> <span class="kc">None</span><span class="p">,</span> <span class="n">after</span><span class="p">[</span><span class="mi">1</span><span class="p">:]</span>
-            <span class="n">job_no_str</span><span class="p">,</span> <span class="n">sep</span><span class="p">,</span> <span class="n">tail</span> <span class="o">=</span> <span class="n">after</span><span class="o">.</span><span class="n">partition</span><span class="p">(</span><span class="s2">"/"</span><span class="p">)</span>
-            <span class="k">if</span> <span class="ow">not</span> <span class="n">sep</span><span class="p">:</span>
-                <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Malformed job reference '</span><span class="si">{</span><span class="n">path</span><span class="si">}</span><span class="s2">'."</span><span class="p">)</span>
-            <span class="k">try</span><span class="p">:</span>
-                <span class="n">job_no</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">job_no_str</span><span class="p">)</span>
-            <span class="k">except</span> <span class="ne">ValueError</span><span class="p">:</span>
-                <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
-                    <span class="sa">f</span><span class="s2">"Malformed job reference '</span><span class="si">{</span><span class="n">path</span><span class="si">}</span><span class="s2">': '</span><span class="si">{</span><span class="n">job_no_str</span><span class="si">}</span><span class="s2">' is "</span>
-                    <span class="s2">"not a job number."</span>
-                <span class="p">)</span>
-            <span class="k">return</span> <span class="n">job_no</span><span class="p">,</span> <span class="n">tail</span>
-        <span class="k">if</span> <span class="n">rest</span><span class="o">.</span><span class="n">startswith</span><span class="p">(</span><span class="s2">"/"</span><span class="p">):</span>
-            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Malformed job reference '</span><span class="si">{</span><span class="n">path</span><span class="si">}</span><span class="s2">'."</span><span class="p">)</span>
-        <span class="k">return</span> <span class="kc">None</span><span class="p">,</span> <span class="n">rest</span>
+        <span class="k">return</span> <span class="n">job_files</span><span class="o">.</span><span class="n">parse_job_reference</span><span class="p">(</span><span class="n">path</span><span class="p">)</span>
 
     <span class="k">def</span><span class="w"> </span><span class="nf">_other_job_path</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">job_no</span><span class="p">):</span>
 <span class="w">        </span><span class="sd">"""The root directory of job number `job_no`, found via SEAMM's</span>
@@ -1216,21 +1202,8 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
 <span class="sd">        this job's own root directory). Raises ValueError if that layout</span>
 <span class="sd">        cannot be found, or if the job cannot be found or is ambiguous.</span>
 <span class="sd">        """</span>
-        <span class="n">jobs_root</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">flowchart</span><span class="o">.</span><span class="n">root_directory</span><span class="p">)</span><span class="o">.</span><span class="n">parent</span><span class="o">.</span><span class="n">parent</span><span class="o">.</span><span class="n">parent</span>
-        <span class="k">if</span> <span class="n">jobs_root</span><span class="o">.</span><span class="n">name</span> <span class="o">!=</span> <span class="s2">"Jobs"</span><span class="p">:</span>
-            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
-                <span class="sa">f</span><span class="s2">"Could not find the 'Jobs' root above this job ('</span><span class="si">{</span><span class="n">jobs_root</span><span class="si">}</span><span class="s2">' "</span>
-                <span class="s2">"is not named 'Jobs') -- referencing another job by number "</span>
-                <span class="s2">"needs SEAMM's managed Jobs/&lt;project&gt;/Job_NNNNNN directory "</span>
-                <span class="s2">"layout."</span>
-            <span class="p">)</span>
-        <span class="n">paths</span> <span class="o">=</span> <span class="p">[</span><span class="o">*</span><span class="n">jobs_root</span><span class="o">.</span><span class="n">glob</span><span class="p">(</span><span class="sa">f</span><span class="s2">"*/*/Job_</span><span class="si">{</span><span class="n">job_no</span><span class="si">:</span><span class="s2">06d</span><span class="si">}</span><span class="s2">"</span><span class="p">)]</span>
-        <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">paths</span><span class="p">)</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
-            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Could not find job '</span><span class="si">{</span><span class="n">job_no</span><span class="si">}</span><span class="s2">'."</span><span class="p">)</span>
-        <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">paths</span><span class="p">)</span> <span class="o">&gt;</span> <span class="mi">1</span><span class="p">:</span>
-            <span class="n">listing</span> <span class="o">=</span> <span class="s2">"</span><span class="se">\n\t</span><span class="s2">"</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="nb">str</span><span class="p">(</span><span class="n">p</span><span class="p">)</span> <span class="k">for</span> <span class="n">p</span> <span class="ow">in</span> <span class="n">paths</span><span class="p">)</span>
-            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Found multiple matches for job </span><span class="si">{</span><span class="n">job_no</span><span class="si">}</span><span class="s2">:</span><span class="se">\n\t</span><span class="si">{</span><span class="n">listing</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
-        <span class="k">return</span> <span class="n">paths</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
+        <span class="n">root</span> <span class="o">=</span> <span class="n">job_files</span><span class="o">.</span><span class="n">jobs_root</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">flowchart</span><span class="o">.</span><span class="n">root_directory</span><span class="p">)</span>
+        <span class="k">return</span> <span class="n">job_files</span><span class="o">.</span><span class="n">find_job</span><span class="p">(</span><span class="n">job_no</span><span class="p">,</span> <span class="n">root</span><span class="p">)</span>
 
 <div class="viewcode-block" id="Node.get_gui_data">
 <a class="viewcode-back" href="../../api/seamm.html#seamm.node.Node.get_gui_data">[docs]</a>
